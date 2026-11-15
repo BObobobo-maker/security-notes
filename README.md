@@ -11,6 +11,7 @@
 pwn/          二进制安全（栈 / 堆 / 格式化字符串 / 逆向）
   stack/      栈题、ROP、格式化字符串
   heap/       堆题（元数据、重叠、bin 攻击）
+cve/          真实软件漏洞复现（补丁 diff → 回退 → harness → crash → 报告）
 web/          Web 安全（PortSwigger / 靶场 / 笔记）
 templates/    可复用的 exp 模板（脱敏，改地址即用）
 notes/        速查笔记（chunk 元数据、原语卡片、打卡表）
@@ -18,11 +19,12 @@ notes/        速查笔记（chunk 元数据、原语卡片、打卡表）
 
 ## 进度
 
-| 方向 | 状态 | 题解 |
+| 方向 | 状态 | 数量 |
 |---|---|---|
 | pwn · 栈 | ret2text / ret2libc / ret2csu / ret2dlresolve / SROP / canary | 6 篇 |
 | pwn · 格式化字符串 | 一次性 fmt、循环 fmt、非栈上指针链、改函数指针 | 4 篇 |
 | pwn · 堆 | UAF → 堆溢出 → off-by-one 造重叠 → 改 GOT | 5 篇 |
+| CVE 复现 | expat CVE-2022-40674（heap-use-after-free，ASAN 复现 + 修复对比） | 1 篇 |
 | Web | 起步（PortSwigger Apprentice） | 待填 |
 
 ## 说明
