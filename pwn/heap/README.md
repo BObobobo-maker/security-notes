@@ -46,9 +46,13 @@ size 低 3 位（2.23）：
 
 ## 已做题目
 
-| 题 | 考点 | 一句话 |
-|---|---|---|
-| [heapcreator / chunk](01-heapcreator-off-by-one.md) | off-by-one 改 size → 重叠 → 改 GOT | `edit` 多写 1 字节，把 `0x21` 改成 `0x41`，free 后重新 malloc 让结构体和内容重叠 |
+| # | 题 | 考点 | 一句话 |
+|---|---|---|---|
+| [01](01-heapcreator-off-by-one.md) | heapcreator / chunk | off-by-one 改 size → 重叠 → 改 GOT | `edit` 多写 1 字节，把 `0x21` 改成 `0x41`，free 后重新 malloc 让结构体和内容重叠 |
+| [02](02-heap-win-overflow.md) | heap-win | 菜单堆溢出改结构体函数指针 | `edit` 长度 0x90 > 数据块 0x40，越界写命中相邻结构体的函数指针 |
+| [03](03-qwe-uaf-overlap.md) | qwe | UAF + 结构体/内容重叠 | free 后指针不置空，新内容块落回旧结构体，改函数指针 |
+| [04](04-locker-heap-overflow.md) | locker | 堆溢出改函数指针 | 结构体 `{code[64]; func}`，溢出覆盖 action 指针 |
+| [05](05-qaq-0ctf2016.md) | qaq（0CTF 2016） | 极小静态 ELF | 借用程序自带 syscall 包装函数拼 `execve` |
 
 ## 学习顺序（自己排的）
 

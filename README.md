@@ -18,11 +18,12 @@ notes/        速查笔记（chunk 元数据、原语卡片、打卡表）
 
 ## 进度
 
-| 方向 | 状态 | 最近更新 |
+| 方向 | 状态 | 题解 |
 |---|---|---|
-| pwn · 栈 | 基础完成，能独立写 ret2libc / ret2csu / 格式化字符串 | 2026-11 |
-| pwn · 堆 | 入门中段（UAF → off-by-one 造重叠 → 改 GOT） | 2026-11 |
-| Web | 起步（PortSwigger Apprentice） | 2026-11 |
+| pwn · 栈 | ret2text / ret2libc / ret2csu / ret2dlresolve / SROP / canary | 6 篇 |
+| pwn · 格式化字符串 | 一次性 fmt、循环 fmt、非栈上指针链、改函数指针 | 4 篇 |
+| pwn · 堆 | UAF → 堆溢出 → off-by-one 造重叠 → 改 GOT | 5 篇 |
+| Web | 起步（PortSwigger Apprentice） | 待填 |
 
 ## 说明
 

@@ -1,18 +1,36 @@
 # Pwn 笔记
 
-## 已打过的题（按类型）
+## 题解索引
 
-| 类型 | 题目 | 关键点 |
+### 栈 / ROP
+
+| # | 题目 | 考点 |
 |---|---|---|
-| 栈 · ret2text | ret2text / ROP 栈对齐 | 偏移 40；程序自带 `/bin/sh`；链首要插一个 `ret` 做 16 字节对齐 |
-| 栈 · ret2csu | aa（CTF²） | 泄 GOT → ret2libc；`/bin/sh` 放 BSS；libc 2.23 |
-| 栈 · ret2dlresolve | 04-ret2dlresolve（i386） | 伪造动态链接结构，先发 ROP 再发 `dl.payload` |
-| 栈 · SROP | 05-srop | 两段式：read 写 bss，再 execve |
-| 栈 · canary | pwn_19513 / grade | canary 泄露 + puts 泄露 libc；注意 `recvuntil` 前缀要带 `\n` |
-| 格式化字符串 | ez_fmt / pwn7 / pwn6 / notice | GOT 劫持、`%hhn` 分字节写、非栈上指针链 |
-| 堆 · 堆溢出 | 06-heap-win / locker | 越界写命中结构体函数指针 → 改成 win / system |
-| 堆 · UAF | qwe / hacknote | 悬垂指针 + 结构体重叠，改内容即改函数指针 |
-| 堆 · off-by-one | **heapcreator / chunk** | 改 size 造重叠 → 任意读写 → 改 GOT（见 `heap/`） |
+| [01](stack/01-ret2text-rop-align.md) | ret2text | 栈溢出 + 程序自带 `/bin/sh`；16 字节栈对齐 |
+| [02](stack/02-ret2dlresolve-32.md) | ret2dlresolve（32 位） | 不泄 libc，伪造动态链接表结构 |
+| [03](stack/03-srop.md) | SROP | `rax=15` + syscall；两段式 execve |
+| [04](stack/04-canary-leak-pwn19513.md) | pwn_19513 | canary 泄露 + puts 泄露 libc + ret2libc |
+| [05](stack/05-ret2csu-aa.md) | aa（ret2csu） | 泄 GOT → ret2libc；`/bin/sh` 放 BSS |
+| [06](stack/06-canary-ret2libc-grade.md) | grade | canary 泄露 + ret2libc；`recvuntil` 换行坑 |
+
+### 格式化字符串
+
+| # | 题目 | 考点 |
+|---|---|---|
+| [01](fmtstr/01-ez-fmt-64.md) | ez_fmt | 一次 fmt 造循环：`exit@got→main`，再 `printf@got→system` |
+| [02](fmtstr/02-pwn7-32-got.md) | pwn7（32 位） | `%6$s` 泄 libc，`%hn` 分半写 `printf@got` |
+| [03](fmtstr/03-pwn6-encode.md) | pwn6 | 计数器溢出造循环 + 非栈上指针链改 GOT |
+| [04](fmtstr/04-notice-fmt-funcptr.md) | notice | 格式化字符串覆写全局函数指针 |
+
+### 堆
+
+| # | 题目 | 考点 |
+|---|---|---|
+| [01](heap/01-heapcreator-off-by-one.md) | heapcreator | off-by-one 改 size 造重叠 → 改 GOT |
+| [02](heap/02-heap-win-overflow.md) | heap-win | 菜单堆溢出命中结构体函数指针 |
+| [03](heap/03-qwe-uaf-overlap.md) | qwe | UAF + 结构体/内容块重叠 → 改函数指针 |
+| [04](heap/04-locker-heap-overflow.md) | locker | 堆溢出改函数指针 |
+| [05](heap/05-qaq-0ctf2016.md) | qaq（0CTF 2016） | 极小静态 ELF，syscall 包装函数拼 execve |
 
 ## 固定流程
 
@@ -34,8 +52,3 @@ cyclic 200 ; cyclic -l 0x6161616c
 ```
 
 gdb（pwndbg）：`vmmap` / `heap` / `bins` / `vis_heap_chunks` / `telescope $rsp 30`
-
-## 目录
-
-- `stack/` 栈题与格式化字符串
-- `heap/` 堆题
