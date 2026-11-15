@@ -1,0 +1,60 @@
+# 堆题笔记
+
+## 四步法（每题都按这个走）
+
+1. **画布局**：每次 add 分配几块、结构体长什么样、哪块和哪块相邻
+2. **找落点**：越界/多写的那 1~n 字节，按 `usable = chunk - 8` 算它落在哪个字段上
+3. **造重叠**：改 size / UAF / double free → 让两个对象引用同一段内存
+4. **拿能力**：改结构体指针 → 任意读写；改 GOT / hook / 函数指针 → 控制流
+
+## 原语卡片（做过就补一张）
+
+| 原语 | 一句话 | 题 |
+|---|---|---|
+| UAF + 结构体重叠 | free 后指针没清，指向新块里另一个对象的结构体 | qwe / hacknote |
+| 堆溢出改结构体指针 | 越界写命中相邻结构体里的函数指针 | locker / 06-heap-win |
+| off-by-one 改 size 造重叠 | 多写 1 字节改下一个 chunk 的 size 低位，free 后重叠 | **heapcreator** |
+| tcache poisoning | 改 tcache fd，下一次 malloc 拿到任意地址 | 待补 |
+| unlink | 伪造 fd/bk 破坏链表，实现任意写 | 待补 |
+| unsorted bin attack | 改 bk 写 `main_arena` 地址到目标 | 待补 |
+| FSOP / house of apple | 新版 glibc hooks 被删后伪造 `_IO_FILE` | 待补 |
+
+## 元数据速查
+
+```
+64 位：chunk = align16(申请 + 8)，usable = chunk - 8
+32 位：chunk = align8(申请 + 4)， usable = chunk - 4
+最小 chunk：64 位 0x20 / 32 位 0x10
+
+size 低 3 位（2.23）：
+  bit0 PREV_INUSE   前一个 chunk 是否在用（1 = 在用）
+  bit1 IS_MMAPPED
+  bit2 NON_MAIN_ARENA
+
+在用 chunk：后一个 chunk 的 prev_size 字段被前一个 chunk 借用
+空闲 chunk：prev_size 记录前一个 chunk 的大小（用于向前合并）
+```
+
+## bin
+
+| bin | 范围 | 特点 |
+|---|---|---|
+| tcache（2.26+） | ≤ 0x410 分档 | 每档 7 个，LIFO，无合并，**safe-linking 2.32+** |
+| fastbin | ≤ 0x80（默认） | 单链表 LIFO，free 不合并，不检查 size 一致性（2.23） |
+| unsorted bin | 其他 | 双向链表，fd/bk 指向 `main_arena` → **libc 泄漏来源** |
+| small / large bin | — | 排序更复杂，largebin attack 用的多 |
+
+## 已做题目
+
+| 题 | 考点 | 一句话 |
+|---|---|---|
+| [heapcreator / chunk](01-heapcreator-off-by-one.md) | off-by-one 改 size → 重叠 → 改 GOT | `edit` 多写 1 字节，把 `0x21` 改成 `0x41`，free 后重新 malloc 让结构体和内容重叠 |
+
+## 学习顺序（自己排的）
+
+```
+hitcontraining_uaf → hacknote → bamboobox → magicheap
+→ secretgarden（off-by-one 变体 + unlink）
+→ tcache poisoning / unsorted bin attack
+→ 2.31+ 新检查 / safe-linking / FSOP
+```

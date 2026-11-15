@@ -1,0 +1,21 @@
+# 忽略临时文件 / 二进制 / 本地环境
+__pycache__/
+*.pyc
+*.pyo
+*.tmp
+core
+core.*
+*.pwn
+*.so
+*.so.*
+libc.so.6
+ld-*.so
+chunk
+chal
+a.out
+
+# 本地密钥 / token
+.env
+*.key
+.DS_Store
+Thumbs.db
