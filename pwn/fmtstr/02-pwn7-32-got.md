@@ -207,8 +207,4 @@ def main():
 
 if __name__ == '__main__':
     main()
-
-# ── 小抄：中文提示必须 .encode() ──────────────────────────────
-# b'请选择操作：'         ❌ SyntaxError：bytes 字面量只允许 ASCII
-# '请选择操作：'.encode()  ✅ 先 str 再编码成 bytes（默认 utf-8）
 ```

