@@ -24,8 +24,8 @@ notes/        速查笔记（chunk 元数据、原语卡片、打卡表）
 | pwn · 栈 | ret2text / ret2libc / ret2csu / ret2dlresolve / SROP / canary | 6 篇 |
 | pwn · 格式化字符串 | 一次性 fmt、循环 fmt、非栈上指针链、改函数指针 | 4 篇 |
 | pwn · 堆 | UAF → 堆溢出 → off-by-one 造重叠 → 改 GOT | 5 篇 |
-| CVE 复现 | expat CVE-2022-40674（heap-use-after-free，ASAN 复现 + 修复对比） | 1 篇 |
-| Web | 起步（PortSwigger Apprentice） | 待填 |
+| CVE 复现 | expat CVE-2022-40674（heap-use-after-free，ASAN 复现 + 修复对比）+ 报告模板 | 1 篇 |
+| Web | 有基础（HTTP/源码/前端绕过/XSS 入门/SQLi/文件包含），低频推进（每周 2×20 min） | 2 篇 |
 
 ## 说明
 
