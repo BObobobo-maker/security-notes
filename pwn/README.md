@@ -31,6 +31,7 @@
 | [03](heap/03-qwe-uaf-overlap.md) | qwe | UAF + 结构体/内容块重叠 → 改函数指针 |
 | [04](heap/04-locker-heap-overflow.md) | locker | 堆溢出改函数指针 |
 | [05](heap/05-qaq-0ctf2016.md) | qaq（0CTF 2016） | 极小静态 ELF，syscall 包装函数拼 execve |
+| [06](heap/06-secretgarden-fastbin-dup-fake-chunk.md) | secretgarden（No PIE 版） | fastbin dup + 假块改 GOT；Partial RELRO 懒绑定的雷 |
 
 ## 固定流程
 

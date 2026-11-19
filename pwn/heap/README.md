@@ -14,6 +14,7 @@
 | UAF + 结构体重叠 | free 后指针没清，指向新块里另一个对象的结构体 | qwe / hacknote |
 | 堆溢出改结构体指针 | 越界写命中相邻结构体里的函数指针 | locker / 06-heap-win |
 | off-by-one 改 size 造重叠 | 多写 1 字节改下一个 chunk 的 size 低位，free 后重叠 | **heapcreator** |
+| fastbin dup + 假块 | free(A);free(B);free(A) 绕 fasttop，把 fd 改成 GOT 前的假块，下次 malloc 从那儿写 | **secretgarden** |
 | tcache poisoning | 改 tcache fd，下一次 malloc 拿到任意地址 | 待补 |
 | unlink | 伪造 fd/bk 破坏链表，实现任意写 | 待补 |
 | unsorted bin attack | 改 bk 写 `main_arena` 地址到目标 | 待补 |
@@ -53,12 +54,13 @@ size 低 3 位（2.23）：
 | [03](03-qwe-uaf-overlap.md) | qwe | UAF + 结构体/内容重叠 | free 后指针不置空，新内容块落回旧结构体，改函数指针 |
 | [04](04-locker-heap-overflow.md) | locker | 堆溢出改函数指针 | 结构体 `{code[64]; func}`，溢出覆盖 action 指针 |
 | [05](05-qaq-0ctf2016.md) | qaq（0CTF 2016） | 极小静态 ELF | 借用程序自带 syscall 包装函数拼 `execve` |
+| [06](06-secretgarden-fastbin-dup-fake-chunk.md) | secretgarden（No PIE 版） | fastbin dup + 假块 + 改 GOT | double free 造环，把 fd 指向 `.got.plt` 前的假块（size 来自 `_DYNAMIC` 指针），`free@GOT` 改成 system |
 
 ## 学习顺序（自己排的）
 
 ```
 hitcontraining_uaf → hacknote → bamboobox → magicheap
-→ secretgarden（off-by-one 变体 + unlink）
+→ secretgarden（已做 06：double free + fastbin dup；BUUCTF 另有同名的 off-by-one + unlink 变体，待做）
 → tcache poisoning / unsorted bin attack
 → 2.31+ 新检查 / safe-linking / FSOP
 ```
