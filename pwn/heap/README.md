@@ -13,7 +13,7 @@
 |---|---|---|
 | UAF + 结构体重叠 | free 后指针没清，指向新块里另一个对象的结构体 | qwe / hacknote |
 | 堆溢出改结构体指针 | 越界写命中相邻结构体里的函数指针 | locker / 06-heap-win |
-| off-by-one 改 size 造重叠 | 多写 1 字节改下一个 chunk 的 size 低位，free 后重叠 | **heapcreator** |
+| off-by-one 改 size 造重叠 | 多写 1 字节改下一个 chunk 的 size 低位，free 后重叠 | **heapcreator / npuctf（09）** |
 | fastbin dup + 假块 | free(A);free(B);free(A) 绕 fasttop，把 fd 改成 GOT 前的假块，下次 malloc 从那儿写 | **secretgarden** |
 | tcache poisoning | 改 tcache fd，下一次 malloc 拿到任意地址 | **07/08** |
 | unlink | 伪造 fd/bk 破坏链表，实现任意写 | **bamboobox（07）** |
@@ -58,6 +58,8 @@ size 低 3 位（2.23）：
 | [07](07-bamboobox-unsafe-unlink.md) | bamboobox（DASCTF 版名 `qwq`） | off-by-one null + unsafe unlink | `change` 长度无校验 → 溢出；`\0` 清 chunk1 size 的 PREV_INUSE 造"前块空闲"；假块放用户区起点（`prev_size = size-0x10`）→ unlink 劫持 `itemlist[0].name` → 泄露 puts → `__free_hook = system` |
 
 | [08](08-children-tcache-off-by-null-tcache-dup.md) | children_tcache（HITCON 2018 Quals） | off-by-null → 向后合并 → 重叠 → tcache dup → `__malloc_hook` | `strcpy` 自动补 `\0` 造成 off-by-null；伪造 `prev_size = 0x120` 触发向后合并把 B 包进 0x220 大块；切 0x100 后 remainder 的 fd 落在 B 指针上泄漏 libc（`-0x3ebca0`）；双释放造 tcache 自环 → 投毒 `__malloc_hook` → one_gadget（本 libc **0x4f3c2**） |
+
+| [09](09-npuctf-easyheap-off-by-one-overlap-got.md) | npuctf_2020_easyheap（libc 2.27） | off-by-one 改 size → tcache 重叠 → 改 `free@GOT` | `edit` 写 `size+1`，把相邻 struct 的 size `0x21→0x41` 吃下 content 块；free/malloc 顺序相反把两块错位还回（struct←content1、content←struct1），content 压住 struct 头改 `ptr=free@got` → 泄露 libc → `free@got=system`，`delete` 里 `free("/bin/sh")` 触发 shell；size 白名单 0x18/0x38 卡在 fastbin，故不用 unsorted |
 
 ## 学习顺序（自己排的）
 
