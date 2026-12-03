@@ -18,6 +18,7 @@
 | tcache poisoning | 改 tcache fd，下一次 malloc 拿到任意地址 | **07/08** |
 | unlink | 伪造 fd/bk 破坏链表，实现任意写 | **bamboobox（07）** |
 | unsorted bin 泄漏 | 大块 free 进 unsorted，切块后 remainder 的 fd = `main_arena+0x60` | **08** |
+| unsorted bin attack | 改 unsorted chunk 的 `bk`，unlink 重链接时 `bck->fd = main_arena+0x58` 写进目标（不用 leak） | **magicheap（10）** |
 | FSOP / house of apple | 新版 glibc hooks 被删后伪造 `_IO_FILE` | 待补 |
 
 ## 元数据速查
@@ -42,7 +43,7 @@ size 低 3 位（2.23）：
 |---|---|---|
 | tcache（2.26+） | ≤ 0x410 分档 | 每档 7 个，LIFO，无合并，**safe-linking 2.32+** |
 | fastbin | ≤ 0x80（默认） | 单链表 LIFO，free 不合并，不检查 size 一致性（2.23） |
-| unsorted bin | 其他 | 双向链表，fd/bk 指向 `main_arena` → **libc 泄漏来源** |
+| unsorted bin | > 0x80 | 双向链表，**FIFO（先进先出）**，fd/bk 指向 `main_arena` → 泄漏来源 + unsorted bin attack |
 | small / large bin | — | 排序更复杂，largebin attack 用的多 |
 
 ## 已做题目
@@ -60,6 +61,8 @@ size 低 3 位（2.23）：
 | [08](08-children-tcache-off-by-null-tcache-dup.md) | children_tcache（HITCON 2018 Quals） | off-by-null → 向后合并 → 重叠 → tcache dup → `__malloc_hook` | `strcpy` 自动补 `\0` 造成 off-by-null；伪造 `prev_size = 0x120` 触发向后合并把 B 包进 0x220 大块；切 0x100 后 remainder 的 fd 落在 B 指针上泄漏 libc（`-0x3ebca0`）；双释放造 tcache 自环 → 投毒 `__malloc_hook` → one_gadget（本 libc **0x4f3c2**） |
 
 | [09](09-npuctf-easyheap-off-by-one-overlap-got.md) | npuctf_2020_easyheap（libc 2.27） | off-by-one 改 size → tcache 重叠 → 改 `free@GOT` | `edit` 写 `size+1`，把相邻 struct 的 size `0x21→0x41` 吃下 content 块；free/malloc 顺序相反把两块错位还回（struct←content1、content←struct1），content 压住 struct 头改 `ptr=free@got` → 泄露 libc → `free@got=system`，`delete` 里 `free("/bin/sh")` 触发 shell；size 白名单 0x18/0x38 卡在 fastbin，故不用 unsorted |
+
+| [10](10-magicheap-unsorted-bin-attack.md) | magicheap（HITCON Training lab14，libc 2.23） | 溢出 → unsorted bin attack 写 magic | `edit` size 不校验 → 溢出；`heaparray` 是 `char*` 数组（无 struct）；free 0x90 块进 unsorted，溢出改 `bk=magic-0x10`（保留 size 0x91），malloc 触发 unlink 把 `main_arena+0x58` 写进 magic；菜单输 4869 → magic>0x1305 → `l33t()`=system；fastbin 打 magic 走不通（0x602098 是 completed 标志=0） |
 
 ## 学习顺序（自己排的）
 
