@@ -44,13 +44,17 @@ usable     = chunk_size - 8        （能用的用户字节数）
 | **tcache** | `0x20 ~ 0x410` | 64 | 单向链表，每 size 最多 **7** 个 |
 | **fastbin** | `0x20 ~ 0x80` | 7 | 单向链表，LIFO，**无数量上限** |
 | **smallbin** | `0x20 ~ 0x3F0`（< 0x400） | 63 | 双向链表，按 size 精确分类 |
-| **unsorted bin** | 所有非 fastbin 大小 | 1 | 双向链表，"刚 free 还没归类"的中转站 |
+| **unsorted bin** | 所有非 fastbin 大小 | 1 | 双向链表（**FIFO，先进先出**），"刚 free 还没归类"的中转站 |
 | **largebin** | `≥ 0x400` | 63 | 双向链表 + `fd_nextsize/bk_nextsize`，内部有序 |
 
 **容易混的三点**：
 1. **tcache 覆盖范围最大**（到 0x410），比 fastbin+smallbin 都宽。
 2. fastbin 的 0x80 和 smallbin 的 0x80 **重叠**——同尺寸先看 tcache，再看 fastbin。
 3. ≥ 0x20000（128 KB）默认走 **mmap**，压根不进堆；这块 free 时直接 `munmap`。
+
+**取块顺序（别把 unsorted 当栈）**：
+- **fastbin / tcache = LIFO（栈）**：后 free 的先被 malloc 拿走；
+- **unsorted = FIFO（队列）**：先 free 的先被扫到（free 插头、malloc 取尾）。
 
 ---
 
@@ -206,7 +210,7 @@ tcache  0x20~0x410  每个 7 个  单链  idx=(size-0x20)/0x10
 fastbin 0x20~0x80   无上限     单链  校验 size
 smallbin 0x20~0x3f0 精确分类   双链
 largebin ≥0x400     内部有序   双链+nextsize
-unsorted 1 个：free 中转站，切块的 remainder 回这里
+unsorted 1 个：free 中转站（FIFO，先进先出），切块的 remainder 回这里
 mmap 阈值 0x20000（128KB）
 
 free 顺序： mmap → tcache满? → fastbin? → 合并 → unsorted
