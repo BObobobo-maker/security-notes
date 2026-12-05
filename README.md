@@ -21,10 +21,41 @@ notes/        速查笔记（chunk 元数据、原语卡片、打卡表）
 
 ## 题目清单（按题名搜）
 
-- **堆**：heapcreator / chunk（off-by-one 改 size）、heap-win（堆溢出改函数指针）、qwe（UAF 重叠）、locker、qaq（0CTF 2016）、secretgarden（fastbin dup）、bamboobox（unsafe unlink）、children_tcache（HITCON 2018，off-by-null + tcache dup）、npuctf_2020_easyheap（2.27，tcache 重叠）、magicheap（HITCON Training lab14，unsorted bin attack）、**0ctf_2018_heapstorm2（chunk shrink + largebin/unsorted = house of storm）**
-- **栈**：ret2text / ROP 栈对齐、ret2dlresolve（32 位）、SROP、pwn_19513（canary + libc）、aa（ret2csu）、grade（canary + ret2libc）
-- **格式化字符串**：ez_fmt、pwn7（32 位）、pwn6（encode system）、notice（改函数指针）
-- **CVE 复现**：expat CVE-2022-40674（heap-use-after-free）、libpng CVE-2018-13785（整数回绕→除零）
+### 堆
+
+- [heapcreator / chunk](pwn/heap/01-heapcreator-off-by-one.md) — off-by-one 改 size → 重叠 → 改 GOT
+- [heap-win](pwn/heap/02-heap-win-overflow.md) — 堆溢出改结构体函数指针
+- [qwe](pwn/heap/03-qwe-uaf-overlap.md) — UAF + 结构体/内容重叠
+- [locker](pwn/heap/04-locker-heap-overflow.md) — 堆溢出改函数指针
+- [qaq（0CTF 2016）](pwn/heap/05-qaq-0ctf2016.md) — 极小静态 ELF 拼 execve
+- [secretgarden](pwn/heap/06-secretgarden-fastbin-dup-fake-chunk.md) — fastbin dup + 假块 + 改 GOT
+- [bamboobox](pwn/heap/07-bamboobox-unsafe-unlink.md) — off-by-one null + unsafe unlink
+- [children_tcache（HITCON 2018）](pwn/heap/08-children-tcache-off-by-null-tcache-dup.md) — off-by-null 合并 + tcache dup
+- [npuctf_2020_easyheap（2.27）](pwn/heap/09-npuctf-easyheap-off-by-one-overlap-got.md) — tcache 重叠 + `free@GOT`
+- [magicheap（HITCON Training lab14）](pwn/heap/10-magicheap-unsorted-bin-attack.md) — unsorted bin attack 写 magic
+- [0ctf_2018_heapstorm2（house of storm）](pwn/heap/11-heapstorm2-chunk-shrink-house-of-storm.md) — off-by-null → chunk shrink 两次重叠 → largebin attack + unsorted bin attack
+
+### 栈 / ROP
+
+- [ret2text / ROP 栈对齐](pwn/stack/01-ret2text-rop-align.md)
+- [ret2dlresolve（32 位）](pwn/stack/02-ret2dlresolve-32.md)
+- [SROP](pwn/stack/03-srop.md)
+- [pwn_19513（canary + libc 泄露）](pwn/stack/04-canary-leak-pwn19513.md)
+- [aa（ret2csu）](pwn/stack/05-ret2csu-aa.md)
+- [grade（canary + ret2libc）](pwn/stack/06-canary-ret2libc-grade.md)
+
+### 格式化字符串
+
+- [ez_fmt](pwn/fmtstr/01-ez-fmt-64.md)
+- [pwn7（32 位）](pwn/fmtstr/02-pwn7-32-got.md)
+- [pwn6（encode system）](pwn/fmtstr/03-pwn6-encode.md)
+- [notice（改函数指针）](pwn/fmtstr/04-notice-fmt-funcptr.md)
+
+### CVE 复现 / Web
+
+- [expat CVE-2022-40674（heap-use-after-free）](cve/expat-CVE-2022-40674/README.md)
+- [libpng CVE-2018-13785（整数回绕→除零）](cve/libpng-CVE-2018-13785/README.md)
+- [Web：最小知识清单](web/00_最小知识清单.md) · [SQLi 与文件包含](web/01_sqli_与_文件包含_2026-11-17.md)
 
 ## 进度
 
@@ -41,3 +72,8 @@ notes/        速查笔记（chunk 元数据、原语卡片、打卡表）
 - 所有题解都配**能跑通的 exp**，模板在 `templates/`。
 - 题目远程地址、比赛 flag 一律不公开（见各题解里的 `HOST` 占位）。
 - 笔记按自己的理解写，不作为「标准答案」参考。
+- 引用/参考请注明出处（见 [LICENSE](LICENSE)）。
+
+## License
+
+[MIT](LICENSE) © 2026 BObobobo-maker
