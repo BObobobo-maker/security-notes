@@ -19,6 +19,7 @@
 | unlink | 伪造 fd/bk 破坏链表，实现任意写 | **bamboobox（07）** |
 | unsorted bin 泄漏 | 大块 free 进 unsorted，切块后 remainder 的 fd = `main_arena+0x60` | **08** |
 | unsorted bin attack | 改 unsorted chunk 的 `bk`，unlink 重链接时 `bck->fd = main_arena+0x58` 写进目标（不用 leak） | **magicheap（10）** |
+| chunk shrink + house of storm | off-by-null 缩大块 size → 合并造重叠 → largebin attack 给假块伪造 size + unsorted 分配出假块 | **heapstorm2（11）** |
 | FSOP / house of apple | 新版 glibc hooks 被删后伪造 `_IO_FILE` | 待补 |
 
 ## 元数据速查
@@ -64,12 +65,14 @@ size 低 3 位（2.23）：
 
 | [10](10-magicheap-unsorted-bin-attack.md) | magicheap（HITCON Training lab14，libc 2.23） | 溢出 → unsorted bin attack 写 magic | `edit` size 不校验 → 溢出；`heaparray` 是 `char*` 数组（无 struct）；free 0x90 块进 unsorted，溢出改 `bk=magic-0x10`（保留 size 0x91），malloc 触发 unlink 把 `main_arena+0x58` 写进 magic；菜单输 4869 → magic>0x1305 → `l33t()`=system；fastbin 打 magic 走不通（0x602098 是 completed 标志=0） |
 
+| [11](11-heapstorm2-chunk-shrink-house-of-storm.md) | 0ctf_2018_heapstorm2（libc 2.23，Full RELRO） | off-by-null → chunk shrink 两次重叠 → largebin attack + unsorted bin attack = house of storm | 0x510 缩 0x500 后切 0x20+0x4e0；free 头 + 后块合并 0x530 把 chunk7 包住；第二次只切 0x50 留 0x4e0 的 L，U(0x4f0) 留 unsorted；改 `U.bk`、`L.bk`、`L.bk_nextsize` 后在 `malloc(0x48)` 时错位写 size=0x56，返回假块（数组前 0x10）；改数组任意读 → `__free_hook=system`；**0x55/0x56 概率，必须重试** |
+
 ## 学习顺序（自己排的）
 
 ```
 hitcontraining_uaf → hacknote → bamboobox（已做 07：off-by-one null + unsafe unlink）→ magicheap
 → secretgarden（已做 06：double free + fastbin dup；BUUCTF 另有同名的 off-by-one + unlink 变体，待做）
 → tcache poisoning / unsorted bin attack
+→ chunk shrink / house of storm（已做 11：largebin + unsorted 组合，概率重试）
 → 2.31+ 新检查 / safe-linking / FSOP
 ```
-

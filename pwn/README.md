@@ -32,6 +32,11 @@
 | [04](heap/04-locker-heap-overflow.md) | locker | 堆溢出改函数指针 |
 | [05](heap/05-qaq-0ctf2016.md) | qaq（0CTF 2016） | 极小静态 ELF，syscall 包装函数拼 execve |
 | [06](heap/06-secretgarden-fastbin-dup-fake-chunk.md) | secretgarden（No PIE 版） | fastbin dup + 假块改 GOT；Partial RELRO 懒绑定的雷 |
+| [07](heap/07-bamboobox-unsafe-unlink.md) | bamboobox | off-by-one null + unsafe unlink |
+| [08](heap/08-children-tcache-off-by-null-tcache-dup.md) | children_tcache（2.27） | off-by-null 合并 + tcache dup → `__malloc_hook` |
+| [09](heap/09-npuctf-easyheap-off-by-one-overlap-got.md) | npuctf_2020_easyheap（2.27） | off-by-one 改 size → tcache 重叠 → `free@GOT` |
+| [10](heap/10-magicheap-unsorted-bin-attack.md) | magicheap（2.23） | 溢出 → unsorted bin attack 写 magic |
+| [11](heap/11-heapstorm2-chunk-shrink-house-of-storm.md) | 0ctf_2018_heapstorm2（2.23） | chunk shrink + largebin/unsorted = house of storm |
 
 ## 固定流程
 
