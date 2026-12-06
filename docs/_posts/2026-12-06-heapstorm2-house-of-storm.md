@@ -6,17 +6,14 @@ categories: pwn
 tags: [heap, house-of-storm, largebin-attack, unsorted-bin, off-by-null, glibc-2.23, 0ctf]
 ---
 
-> **TL;DR**　两次 chunk shrink 造出两个「能改空闲块元数据」的错位指针 → largebin attack 在假 chunk 的 header 上错位伪造 size、并给它的 `bk` 填一个可写堆地址 → unsorted bin attack 把 unsorted 的 `bk` 引向假 chunk，`malloc` 就把 mmap 的菜单数组当 chunk 返回 → 改写数组拿到任意读写，泄 libc，打 `__free_hook = system`。
->
-> **关键词**：off-by-null、chunk shrink、largebin attack、unsorted bin attack、house of storm、`__free_hook`、glibc 2.23
+这是 0CTF 2018 的 heapstorm2，glibc 2.23，保护全开，而且程序用 `mallopt` 把 fastbin 关掉了。我本地复现加远程打通用掉一整天，最后走的是 house of storm：先靠 off-by-null 把大块的 size 改小，做出两处 chunk 重叠，再用 largebin attack 和 unsorted bin attack 让 `malloc` 把 mmap 出来的菜单数组当成空闲块分配回来，改写数组拿到任意读写，最后把 `__free_hook` 换成 `system`。
 
-**读前提示**：这篇是完整复现记录，按「程序结构 → 两次 shrink → 双 bin 攻击 → 任意读写」顺序走；不想看分析的可以直接跳到第 11 节看 exp。
+下面按我复现的顺序写，命令和 exp 都是实际跑过的。只想抄 exp 的可以直接看第 11 节。
 
 ---
 
 ## 目录
 
-- 0. 一句话总览
 - 1. 题目信息
 - 2. 程序结构
 - 3. 利用总览（4 步）
@@ -32,19 +29,6 @@ tags: [heap, house-of-storm, largebin-attack, unsorted-bin, off-by-null, glibc-2
 - 13. 踩坑与 Q&A
 - 14. 速查
 - 15. 参考
-
----
-
-> 题型：菜单堆 / off-by-null / chunk shrink / largebin attack / unsorted bin attack（house of storm）
-> 平台：BUUCTF、CTF²（远程实例已关闭）
-> 本地复现：libc 2.23（目录内 `libc-2.23.so` + `ld-2.23.so`）
-> 结果：远程打通，flag = `CTF2{***已脱敏***}`
-
----
-
-## 0. 一句话总览
-
-**off-by-null 把一个大 chunk 的 size 缩小 → 两次 “chunk shrink” 造出两个能改空闲块元数据的“错位指针” → largebin attack 在假 chunk 的 header 上错位伪造 size、并给它的 bk 填一个可写堆地址 → unsorted bin attack 把 unsorted 的 bk 引到假 chunk，malloc 就把假 chunk 分配出来（= mmap 的菜单数组）→ 改写数组拿到任意读，泄 libc → 打 `__free_hook = system`。**
 
 ---
 
