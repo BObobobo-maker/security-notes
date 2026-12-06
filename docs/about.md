@@ -19,7 +19,7 @@ permalink: /about/
 ## 联系方式
 
 - GitHub：[BObobobo-maker](https://github.com/BObobobo-maker)
-- 邮箱：**待填**
+- 邮箱：`bobobobo112112@163.com`
 
 ## 说明
 
