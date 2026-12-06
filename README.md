@@ -7,6 +7,12 @@
 
 **Keywords:** CTF pwn, heap exploitation, binary exploitation, off-by-null, chunk shrink, fastbin dup, unsafe unlink, tcache poisoning, unsorted bin attack, largebin attack, house of storm, FSOP, glibc 2.23/2.27/2.31, pwntools, ROP, ret2libc, SROP, format string, 堆题题解, exp 模板
 
+## 博客（完整复现记录）
+
+👉 **https://bobobobo-maker.github.io/security-notes/**
+
+仓库里是速查和题解摘要，博客里是每道题的**完整推导过程**（程序结构 → 漏洞成因 → 为什么 exp 这一行要这样写 → 踩坑）。目前有：0CTF 2018 heapstorm2（house of storm）。
+
 ## 目录
 
 ```
