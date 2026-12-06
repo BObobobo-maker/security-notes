@@ -4,10 +4,6 @@ title: 关于
 permalink: /about/
 ---
 
-## 我是谁
-
-西安邮电大学 信息安全方向，大二，2028 届。方向：**游戏安全为主，二进制（Pwn / 逆向）为辅**。
-
 ## 技术栈
 
 - **Pwn**：栈溢出、格式化字符串、ret2dlresolve、SROP；堆利用（tcache / fastbin / unsorted bin / largebin attack / off-by-null / chunk shrink / house of storm），glibc 2.23 / 2.27 / 2.31
