@@ -20,15 +20,10 @@ permalink: /about/
 首页的文章都是我自己做过的题；对应 exp 与速查笔记归档在
 [security-notes](https://github.com/BObobobo-maker/security-notes) 仓库。
 
-## 正在找 CTF 队友
-
-想组一个固定的 2–3 人队，打 CTF / 强网杯 / 长城杯。方向互补（Web / Crypto / Misc / Reverse 都行），能长期配合、赛后一起复盘。
-
-联系方式：
+## 联系方式
 
 - GitHub：[BObobobo-maker](https://github.com/BObobobo-maker)
 - 邮箱：**待填**
-- QQ / 微信：**待填**
 
 ## 说明
 
