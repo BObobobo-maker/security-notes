@@ -14,21 +14,23 @@ tags: [heap, house-of-storm, largebin-attack, unsorted-bin, off-by-null, glibc-2
 
 ## 目录
 
-- 1. 题目信息
-- 2. 程序结构
-- 3. 利用总览（4 步）
-- 4. 前置准备：unsorted / largebin 的“前后”到底是什么
-- 5. 第一处 chunk shrink（slot1 ↔ chunk7 重叠）
-- 6. 第二处 chunk shrink（slot4 ↔ chunk8 重叠）
-- 7. 把 L 送进 largebin、U 留在 unsorted（⑮）
-- 8. largebin attack：在假 chunk 上伪造 size 和 bk
-- 9. house of storm：malloc 返回假块
-- 10. 从“只能写死地址”到“任意读写”
-- 11. 完整 exp（远程可直接跑，需重试）
-- 12. 16 次 malloc 对照表
-- 13. 踩坑与 Q&A
-- 14. 速查
-- 15. 参考
+```
+1. 题目信息
+2. 程序结构
+3. 利用总览（4 步）
+4. 前置准备：unsorted / largebin 的“前后”到底是什么
+5. 第一处 chunk shrink（slot1 ↔ chunk7 重叠）
+6. 第二处 chunk shrink（slot4 ↔ chunk8 重叠）
+7. 把 L 送进 largebin、U 留在 unsorted（⑮）
+8. largebin attack：在假 chunk 上伪造 size 和 bk
+9. house of storm：malloc 返回假块
+10. 从“只能写死地址”到“任意读写”
+11. 完整 exp（远程可直接跑，需重试）
+12. 16 次 malloc 对照表
+13. 踩坑与 Q&A
+14. 速查
+15. 参考
+```
 
 ---
 
