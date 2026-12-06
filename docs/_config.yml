@@ -1,0 +1,18 @@
+title: B0bobobo 的安全笔记
+description: Pwn / 堆利用 / 逆向 —— 自己做过的题、复现记录和踩坑笔记
+author: B0bobobo
+github_username: B0bobobo-maker
+
+theme: minima
+markdown: kramdown
+kramdown:
+  input: GFM
+  auto_ids: true
+  hard_wrap: false
+
+show_excerpts: true
+permalink: /:categories/:year/:month/:day/:title/
+
+plugins:
+  - jekyll-feed
+  - jekyll-seo-tag
