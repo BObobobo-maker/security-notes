@@ -6,9 +6,11 @@ categories: pwn
 tags: [heap, house-of-storm, largebin-attack, unsorted-bin, off-by-null, glibc-2.23, 0ctf]
 ---
 
-这是 0CTF 2018 的 heapstorm2，glibc 2.23，保护全开，而且程序用 `mallopt` 把 fastbin 关掉了。我本地复现加远程打通用掉一整天，最后走的是 house of storm：先靠 off-by-null 把大块的 size 改小，做出两处 chunk 重叠，再用 largebin attack 和 unsorted bin attack 让 `malloc` 把 mmap 出来的菜单数组当成空闲块分配回来，改写数组拿到任意读写，最后把 `__free_hook` 换成 `system`。
+这是 0CTF 2018 的 heapstorm2，glibc 2.23，保护全开（PIE / NX / Canary / Full RELRO），fastbin 被程序用 `mallopt` 关掉了。
 
-下面按我复现的顺序写，命令和 exp 都是实际跑过的。只想抄 exp 的可以直接看第 11 节。
+以下仅是我个人做题时的流程与思考，仅供参考；如果觉得有疑问或有质疑，欢迎讨论。
+
+下面按我复现时的顺序写，命令和 exp 都是实际跑过的；只想抄 exp 的可以直接看第 11 节。
 
 ---
 
