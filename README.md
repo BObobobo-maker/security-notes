@@ -2,8 +2,6 @@
 
 个人安全学习笔记 / 题解 / 模板库。
 
-目标：2028 校招安全岗（游戏安全优先，二进制安全兜底）。
-这里只放**自己亲手打过的题、自己总结的笔记**，不放别人 wp 的搬运。
 
 **Keywords:** CTF pwn, heap exploitation, binary exploitation, off-by-null, chunk shrink, fastbin dup, unsafe unlink, tcache poisoning, unsorted bin attack, largebin attack, house of storm, FSOP, glibc 2.23/2.27/2.31, pwntools, ROP, ret2libc, SROP, format string, 堆题题解, exp 模板
 
